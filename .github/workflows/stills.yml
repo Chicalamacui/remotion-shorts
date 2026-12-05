@@ -1,0 +1,48 @@
+name: Stills de conferência
+
+# Renderiza alguns frames soltos (JPEG, meia resolução) para conferir o visual antes do render completo.
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "ID da composição"
+        required: true
+      frames:
+        description: "Frames separados por vírgula (ex.: 60,200,500)"
+        required: true
+      scale:
+        description: "Escala (0.5 = 540x960)"
+        default: "0.5"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix=$(echo '${{ inputs.frames }}' | tr ',' '\n' | jq -cR 'tonumber' | jq -cs '.')" >> "$GITHUB_OUTPUT"
+  still:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        frame: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - run: |
+          npx remotion still src/index.ts "${{ inputs.composition }}" "still-${{ matrix.frame }}.jpg" \
+            --frame=${{ matrix.frame }} --scale=${{ inputs.scale }} --image-format=jpeg --jpeg-quality=88 \
+            --gl=swangle --timeout=600000 --log=info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: still-${{ matrix.frame }}
+          path: still-${{ matrix.frame }}.jpg
+          retention-days: 3

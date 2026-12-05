@@ -1,0 +1,7 @@
+node_modules/
+out/
+.tmp/
+# amostras da sua voz e arquivos do Colab ficam só no PC
+voice/
+colab/
+*.zip

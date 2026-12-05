@@ -1,0 +1,81 @@
+name: Render vídeo
+
+# Renderiza uma composição do Remotion em pedaços paralelos (para caber no limite de 6 h por job
+# e terminar rápido mesmo em vídeos longos), junta os pedaços e publica o MP4 como artefato.
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "ID da composição (ex.: SantoShort)"
+        required: true
+      output:
+        description: "Nome do arquivo final, sem .mp4 (ex.: 2026-12-06-A)"
+        required: true
+      chunks:
+        description: "Quantos pedaços em paralelo (1 a 20)"
+        default: "8"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          n=${{ inputs.chunks }}
+          echo "matrix=$(seq 0 $((n-1)) | jq -cs '.')" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: true
+      matrix:
+        part: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Calcula o intervalo de frames deste pedaço
+        id: range
+        run: |
+          total=$(npx remotion compositions src/index.ts --quiet 2>/dev/null | awk -v c="${{ inputs.composition }}" '$1==c {print $4}')
+          n=${{ inputs.chunks }}; i=${{ matrix.part }}
+          size=$(( (total + n - 1) / n ))
+          start=$(( i * size )); end=$(( start + size - 1 )); [ $end -ge $total ] && end=$(( total - 1 ))
+          echo "frames=$start-$end" >> "$GITHUB_OUTPUT"
+          echo "Total $total frames; pedaço $i = $start-$end"
+      - name: Renderiza
+        run: |
+          npx remotion render src/index.ts "${{ inputs.composition }}" "part-${{ matrix.part }}.mp4" \
+            --frames=${{ steps.range.outputs.frames }} --gl=swangle --concurrency=100% --log=info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: part-${{ matrix.part }}.mp4
+          retention-days: 1
+
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Junta os pedaços
+        run: |
+          ls part-*.mp4 | sort -t- -k2 -n | sed "s/^/file '/; s/$/'/" > list.txt
+          ffmpeg -hide_banner -f concat -safe 0 -i list.txt -c copy "${{ inputs.output }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output }}
+          path: ${{ inputs.output }}.mp4
+          retention-days: 14

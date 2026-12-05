@@ -45,7 +45,8 @@ jobs:
       - name: Calcula o intervalo de frames deste pedaço
         id: range
         run: |
-          total=$(npx remotion compositions src/index.ts --quiet 2>/dev/null | awk -v c="${{ inputs.composition }}" '$1==c {print $4}')
+          total=$(node scripts/frames.mjs "${{ inputs.composition }}" | tail -c 20 | grep -o '[0-9]*$')
+          [ -n "$total" ] || { echo "Não consegui ler o total de frames"; exit 1; }
           n=${{ inputs.chunks }}; i=${{ matrix.part }}
           size=$(( (total + n - 1) / n ))
           start=$(( i * size )); end=$(( start + size - 1 )); [ $end -ge $total ] && end=$(( total - 1 ))

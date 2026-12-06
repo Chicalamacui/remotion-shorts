@@ -389,7 +389,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   // --- kid with the cardboard ball ---
   if (id === 2) {
     add(1, KID_O, "kid", KIDP[0], KIDP[2], exprOf("kid", f), { headTilt: -0.05 });
-    shell({ ...SHELL0 }, [KIDP[0] + 0.05, D0 + 1.05 + 0.02 * Math.sin(t * 3), KIDP[2] + 0.25], 0.42);
+    shell({ ...SHELL0 }, [KIDP[0] + 0.24, D0 + 0.74 + 0.02 * Math.sin(t * 3), KIDP[2] + 0.25], 0.34);
     if (f > EV.papelao) for (let n = 0; n < 3; n++) { const u = ((t * 0.8 + n / 3) % 1); fx("q" + n, 200, 200, (p) => fxQ(p), KIDP[0] + 0.3 + 0.1 * n, D0 + 1.6 + 0.5 * u, KIDP[2], 0.22 * (1 - u * 0.3), 0.22 * (1 - u * 0.3), 0.2 * Math.sin(n + t)); }
   }
   // --- launch site: technician, rack, shell, melon ---
@@ -422,7 +422,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       const f0 = EV[e.ev];
       if (f < f0 - 4) return;
       const u = easeOut((f - f0 + 4) / 8);
-      fx(`elem${n}`, 300, 340, (p) => fxElem(p, e.sym, e.num, e.name, e.col), e.at[0] + e.dx, e.at[1] - 4, e.at[2] + 8, 9 * u, 10.2 * u);
+      fx(`elem${n}`, 300, 340, (p) => fxElem(p, e.sym, e.num, e.name, e.col), e.at[0] + e.dx, e.at[1] - 1, e.at[2] + 10, 6 * u, 6.8 * u);
     });
   }
   // --- workshop: the artisan builds a shell by hand ---
@@ -430,9 +430,9 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     add(4, ARTISAN_O, "artisan", CARVER[0], CARVER[2], exprOf("artisan", f), {});
     const heart = id === 10 ? 1 : 0;
     const stars = id === 9 ? clamp01(0.35 + (f - s.a) / (s.b - s.a)) : 1;
-    shell({ ...SHELL0, half: 1, heart, stars }, [BENCH[0], BENCH[1] + 0.02, BENCH[2]], 0.5);
+    shell({ ...SHELL0, half: 1, heart, stars }, [BENCH[0], BENCH[1] + 0.27, BENCH[2] + 0.1], 0.5);
     const k = q2((t * 2) % 1, 10);
-    fx("tweezer", 140, 260, fxTweezer, BENCH[0] + 0.12 + 0.08 * Math.sin(t * 4), BENCH[1] + 0.22 + 0.04 * k, BENCH[2] + 0.12, 0.08, 0.15, -0.4);
+    fx("tweezer", 140, 260, fxTweezer, BENCH[0] + 0.12 + 0.08 * Math.sin(t * 4), BENCH[1] + 0.47 + 0.04 * k, BENCH[2] + 0.22, 0.08, 0.15, -0.4);
     fx(`flame${q2(t, 6)}`, 100, 200, (p) => fxFlame(p, q2(t, 6)), CANDLE_W[0], CANDLE_W[1] + 0.36, CANDLE_W[2], 0.07, 0.14, 0, true);
     if (id === 10 && f >= EV.coracao - 6) { const u = easeOut((f - EV.coracao + 6) / 10); fx("heartPop", 300, 300, (p) => fxHeart(p), BENCH[0], BENCH[1] + 0.55, BENCH[2] + 0.1, 0.3 * u); }
   }

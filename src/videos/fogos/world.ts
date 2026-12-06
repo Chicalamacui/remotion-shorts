@@ -171,8 +171,8 @@ export class World {
     const fwr = this.fw.update(burstsAt(id, f), f, cam, heightPx);
     if (s.light === "golden" && fwr.light > 0) {
       const k = Math.min(1.6, fwr.light * 0.18);
-      TONE.uShadeLift.value.set(L.lift[0] + fwr.col[0] * 0.06 * k, L.lift[1] + fwr.col[1] * 0.06 * k, L.lift[2] + fwr.col[2] * 0.06 * k);
-      TONE.uLitCol.value.set(L.lit[0] + fwr.col[0] * 0.25 * k, L.lit[1] + fwr.col[1] * 0.25 * k, L.lit[2] + fwr.col[2] * 0.25 * k);
+      TONE.uShadeLift.value.set(L.lift[0] + fwr.col[0] * 0.03 * k, L.lift[1] + fwr.col[1] * 0.03 * k, L.lift[2] + fwr.col[2] * 0.03 * k);
+      TONE.uLitCol.value.set(L.lit[0] + fwr.col[0] * 0.1 * k, L.lit[1] + fwr.col[1] * 0.1 * k, L.lit[2] + fwr.col[2] * 0.1 * k);
       CHAR.uCharTint.value.set(L.charTint[0] + fwr.col[0] * 0.12 * k, L.charTint[1] + fwr.col[1] * 0.12 * k, L.charTint[2] + fwr.col[2] * 0.12 * k);
     }
     // ---- cast + effects ----

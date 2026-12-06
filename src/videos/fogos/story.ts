@@ -39,11 +39,11 @@ export const CARVER: V3 = [-200.9, G, -2.2];
 export const CANDLE_W: V3 = [-201.55, G + 0.92, -0.75];
 export const KIDP: V3 = [-2.6, G, 9.0];
 export const PARENTP: V3 = [-3.7, G, 9.5];
-export const PYRO: V3 = [6.6, G, -14.4];
-export const RACK: V3 = [8.3, G, -15.6];
+export const PYRO: V3 = [1.6, G, -15.6];
+export const RACK: V3 = [3.3, G, -16.8];
 export const COMET_X = RACK[0], COMET_Z = RACK[2];
 export const BURST0: V3 = [RACK[0], G + 58, RACK[2]];
-export const CROWD_AT: [number, number][] = [[-6.2, 7.6], [-0.4, 10.4], [1.6, 8.4], [3.8, 10.8], [-8.0, 10.2], [5.6, 7.4], [-4.8, 12.4], [2.4, 12.8]];
+export const CROWD_AT: [number, number][] = [[-6.2, 3.6], [-0.6, 8.0], [2.2, 4.4], [4.0, 7.2], [-8.0, 6.2], [5.8, 3.4], [-5.0, 8.4], [1.2, 2.0]];
 
 export type Light = "day" | "golden";
 export type ShotDef = { id: number; a: number; b: number; light: Light };
@@ -62,15 +62,15 @@ export const EV: Record<string, number> = Object.fromEntries(Object.entries(T).m
 
 // ---------------- fireworks ----------------
 export const ELEMS: { ev: string; sym: string; num: number; name: string; col: string; c3: C3; at: V3; dx: number }[] = [
-  { ev: "sr", sym: "Sr", num: 38, name: "Estrôncio", col: "#ff4a3a", c3: COLORS.red, at: [-27, G + 46, -66], dx: 0 },
-  { ev: "ba", sym: "Ba", num: 56, name: "Bário", col: "#4ade5a", c3: COLORS.green, at: [-9, G + 54, -70], dx: 0 },
-  { ev: "cu", sym: "Cu", num: 29, name: "Cobre", col: "#4a6cff", c3: COLORS.blue, at: [9, G + 46, -66], dx: 0 },
-  { ev: "na", sym: "Na", num: 11, name: "Sódio", col: "#ffd23a", c3: COLORS.yellow, at: [27, G + 54, -70], dx: 0 },
+  { ev: "sr", sym: "Sr", num: 38, name: "Estrôncio", col: "#ff4a3a", c3: COLORS.red, at: [-22, G + 30, -46], dx: 0 },
+  { ev: "ba", sym: "Ba", num: 56, name: "Bário", col: "#4ade5a", c3: COLORS.green, at: [-7, G + 38, -50], dx: 0 },
+  { ev: "cu", sym: "Cu", num: 29, name: "Cobre", col: "#4a6cff", c3: COLORS.blue, at: [8, G + 30, -46], dx: 0 },
+  { ev: "na", sym: "Na", num: 11, name: "Sódio", col: "#ffd23a", c3: COLORS.yellow, at: [23, G + 38, -50], dx: 0 },
 ];
 const HOOK: V3[] = [[-14, G + 44, -62], [12, G + 52, -68], [-1, G + 36, -56]];
 const MIX: C3[] = [COLORS.red, COLORS.green, COLORS.blue, COLORS.yellow];
 const HEART_AT: V3 = [-1, G + 46, -60];
-const HEART_CAM: V3 = [-3.2, G + 1.3, 15.5];
+const HEART_CAM: V3 = [-3.2, G + 1.3, 12.0];
 const nrm = (a: V3, b: V3): V3 => { const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const l = Math.hypot(...d); return [d[0] / l, d[1] / l, d[2] / l]; };
 const hsh = (i: number) => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); };
 const BURSTS: Burst[] = (() => {
@@ -114,16 +114,16 @@ const W_BENCH: V3 = [BENCH[0], BENCH[1] + 0.05, BENCH[2]];
 const CAMS: Record<number, () => Seg[]> = {
   1: () => [seg(S(1).a, S(1).b, [KIDP[0] + 0.5, y(0.55), KIDP[2] + 4.2], [KIDP[0] - 1, y(10), -40], [KIDP[0] + 0.4, y(0.6), KIDP[2] + 3.4], [KIDP[0] - 1, y(14), -40], 58, 54, -3, 0)],
   2: () => [seg(S(2).a, S(2).b, [KIDP[0] + 0.25, y(1.0), KIDP[2] + 2.3], KID_FACE, [KIDP[0] + 0.15, y(1.0), KIDP[2] + 1.6], KID_FACE, 40, 36)],
-  3: () => [seg(S(3).a, S(3).b, [0.5, y(3.2), -6.0], [RACK[0], y(0.6), RACK[2]], [3.6, y(1.4), -10.4], [RACK[0], y(0.6), RACK[2]], 44, 38, 3, 0)],
+  3: () => [seg(S(3).a, S(3).b, [1.0, y(3.0), -7.0], [(RACK[0] + PYRO[0]) / 2, y(0.8), RACK[2]], [2.2, y(1.5), -11.0], [(RACK[0] + PYRO[0]) / 2, y(0.8), RACK[2]], 44, 40, 3, 0)],
   4: () => [seg(S(4).a, S(4).b, [5.2, y(1.6), -10.8], [PYRO[0] + 0.3, y(1.3), PYRO[2]], [5.7, y(1.55), -11.8], [PYRO[0] + 0.3, y(1.3), PYRO[2]], 40, 36)],
   5: () => [seg(S(5).a, S(5).b, [9.6, y(1.8), -10.4], [RACK[0] + 1.1, y(1.3), RACK[2] + 0.6], [9.5, y(1.7), -11.3], [RACK[0] + 1.1, y(1.3), RACK[2] + 0.6], 42, 38)],
   6: () => [seg(S(6).a, S(6).b, [COMET_X + 2.2, y(9.5), COMET_Z + 12.5], [COMET_X, y(8.6), COMET_Z + 2], [COMET_X + 2.2, y(59), COMET_Z + 12.5], [COMET_X, y(58), COMET_Z + 2], 40, 40, 2, -2)],
   7: () => [seg(S(7).a, S(7).b, [BURST0[0] - 8, BURST0[1] - 6, BURST0[2] + 44], [BURST0[0], BURST0[1], BURST0[2]], [BURST0[0] - 7, BURST0[1] - 5, BURST0[2] + 52], [BURST0[0], BURST0[1] - 2, BURST0[2]], 44, 56)],
-  8: () => [seg(S(8).a, S(8).b, [0, y(2.4), 16], [0, y(34), -60], [0, y(2.6), 14.5], [0, y(36), -60], 62, 60)],
-  9: () => [seg(S(9).a, S(9).b, [-199.15, y(1.75), 0.3], W_BENCH, [-199.35, y(1.65), -0.25], W_BENCH, 38, 32)],
+  8: () => [seg(S(8).a, S(8).b, [-3.5, y(1.8), 12.5], [0, y(24), -45], [-3.2, y(2.0), 11.5], [0, y(26), -45], 64, 62)],
+  9: () => [seg(S(9).a, S(9).b, [-198.7, y(2.15), 1.4], [BENCH[0] - 0.45, BENCH[1] + 0.35, BENCH[2] - 0.6], [-198.95, y(2.05), 0.85], [BENCH[0] - 0.35, BENCH[1] + 0.25, BENCH[2] - 0.5], 40, 36)],
   10: () => [seg(S(10).a, S(10).b, [-199.3, y(1.7), -0.15], W_BENCH, [-199.45, y(1.62), -0.4], W_BENCH, 32, 28, 0, 2)],
   11: () => [seg(S(11).a, S(11).b, HEART_CAM, HEART_AT, [HEART_CAM[0], HEART_CAM[1], HEART_CAM[2] - 1.2], [HEART_AT[0], HEART_AT[1] - 4, HEART_AT[2]], 52, 48)],
-  12: () => [seg(S(12).a, S(12).b, [3.5, y(5.5), 22], [-1, y(16), -40], [2.4, y(4.2), 18.5], [-1, y(20), -40], 54, 50, 0, -2)],
+  12: () => [seg(S(12).a, S(12).b, [2.0, y(2.6), 13.0], [-1, y(9), -40], [1.6, y(2.4), 12.3], [-1, y(12), -40], 58, 54, 0, -2)],
 };
 const camCache = new Map<number, Seg[]>();
 export const camAt = (id: number, f: number): Cam => {

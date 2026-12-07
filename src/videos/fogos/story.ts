@@ -6,18 +6,18 @@ import { Burst, COLORS, C3 } from "./fwtypes";
 export const FPS = 30;
 // ---------------- narration timing (seconds, from words.json) ----------------
 export const T = {
-  total: 72.0,
-  red: 3.2, green: 3.6, blue: 4.0, papelao: 6.0, // hook
-  s2: 4.6,                       // cut to the kid with the ball ("Mas como...")
-  s3: 7.6, morteiro: 8.8,        // "Tudo começa num tubo, o morteiro"
-  s4: 12.2, bomba: 12.6, melao: 15.2,
-  s5: 16.4, polvora: 17.0, acende: 18.2, explode: 19.0, canhao: 21.0,
-  s6: 22.0, pavio: 23.4, segundos: 27.2, alto: 30.0,
-  s7: 31.4, bum: 33.6, estrelas: 37.0,
-  s8: 38.2, sr: 42.0, ba: 43.4, cu: 44.6, na: 45.8,
-  s9: 47.2, s10: 51.6, coracao: 52.6,
-  s11: 54.0, sai: 54.6,
-  s12: 56.2, mao: 58.6, tres: 63.0, end: 64.4,
+  total: 73.0,
+  red: 3.4, green: 4.3, blue: 4.8, papelao: 6.3, // hook: "vermelha, verde, azul"
+  s2: 5.6,                       // "Mas como uma bola de papelão vira isso?"
+  s3: 8.2, morteiro: 9.7,        // "Tudo começa em um tubo, o morteiro"
+  s4: 14.0, bomba: 15.0, melao: 18.0,
+  s5: 20.1, polvora: 21.1, acende: 22.4, explode: 23.4, canhao: 26.5,
+  s6: 26.9, pavio: 28.7, segundos: 33.0, alto: 35.9,
+  s7: 37.2, bum: 40.0, estrelas: 43.9,
+  s8: 45.6, sr: 49.7, ba: 51.1, cu: 52.6, na: 53.6,
+  s9: 56.2, s10: 60.8, coracao: 61.7,
+  s11: 62.6, sai: 62.9,
+  s12: 64.7, mao: 67.2, tres: 69.9, end: 71.2,
 };
 const F = (s: number) => Math.round(s * FPS);
 export const TOTAL = F(T.total);
@@ -43,6 +43,8 @@ export const PYRO: V3 = [1.6, G, -15.6];
 export const RACK: V3 = [3.3, G, -16.8];
 export const COMET_X = RACK[0], COMET_Z = RACK[2];
 export const BURST0: V3 = [RACK[0], G + 58, RACK[2]];
+/** height of the climbing shell: linear from the rack mouth at the shot to BURST0 at "Bum" */
+export const cometY = (f: number) => G + 1 + 57 * clamp01((f - EV.explode) / (EV.bum - EV.explode));
 export const CROWD_AT: [number, number][] = [[-6.2, 3.6], [-0.6, 8.0], [2.2, 4.4], [4.0, 7.2], [-8.0, 6.2], [5.8, 3.4], [-5.0, 8.4], [1.2, 2.0]];
 
 export type Light = "day" | "golden";
@@ -81,7 +83,7 @@ const BURSTS: Burst[] = (() => {
   L.push({ t0: EV.blue, at: HOOK[2], col: COLORS.blue, r: 15, n: 150, life: 70 });
   for (let i = 0; i < 5; i++) L.push({ t0: EV.s2 + 14 + i * 16, at: [-24 + 12 * i, G + 40 + 10 * hsh(i), -64 - 6 * hsh(i + 3)], col: MIX[i % 4], r: 14, n: 120, life: 60 });
   // the launched shell: comet from the rack, bursts on "Bum" in slow motion, multicoloured stars
-  L.push({ t0: EV.bum, at: BURST0, col: COLORS.gold, cols: MIX, r: 20, n: 220, life: 110, slow: 1.8, rise: { from: [RACK[0], G + 1.0, RACK[2]], dur: EV.bum - EV.explode } });
+  L.push({ t0: EV.bum, at: BURST0, col: COLORS.gold, cols: MIX, r: 20, n: 220, life: 110, slow: 1.8, rise: { from: [RACK[0], G + 1.0, RACK[2]], dur: EV.bum - EV.explode, linear: true } });
   // chemistry: one colour per metal
   for (const e of ELEMS) L.push({ t0: EV[e.ev] - 4, at: e.at, col: e.c3, r: 13, n: 150, life: 80 });
   // the heart
@@ -96,7 +98,7 @@ const BURSTS: Burst[] = (() => {
 })();
 export const burstsAt = (id: number, f: number): Burst[] => {
   if (id === 9 || id === 10) return [];                       // workshop interior
-  if (id === 6) return [{ t0: EV.bum, at: BURST0, col: COLORS.gold, r: 20, rise: { from: [RACK[0] - 1.6, G + 1.0, RACK[2]], dur: EV.bum - EV.explode } }];
+  if (id === 6) return [{ t0: EV.bum, at: BURST0, col: COLORS.gold, r: 20, rise: { from: [RACK[0], G + 1.0, RACK[2]], dur: EV.bum - EV.explode, linear: true } }];
   return BURSTS.filter((b) => f >= b.t0 - (b.rise?.dur ?? 0) - 1 && f < b.t0 + (b.life ?? 60) * (b.slow ?? 1) + 20);
 };
 
@@ -117,7 +119,7 @@ const CAMS: Record<number, () => Seg[]> = {
   3: () => [seg(S(3).a, S(3).b, [1.0, y(3.0), -7.0], [(RACK[0] + PYRO[0]) / 2, y(0.8), RACK[2]], [2.2, y(1.5), -11.0], [(RACK[0] + PYRO[0]) / 2, y(0.8), RACK[2]], 44, 40, 3, 0)],
   4: () => [seg(S(4).a, S(4).b, [5.2, y(1.6), -10.8], [PYRO[0] + 0.3, y(1.3), PYRO[2]], [5.7, y(1.55), -11.8], [PYRO[0] + 0.3, y(1.3), PYRO[2]], 40, 36)],
   5: () => [seg(S(5).a, S(5).b, [9.6, y(1.8), -10.4], [RACK[0] + 1.1, y(1.3), RACK[2] + 0.6], [9.5, y(1.7), -11.3], [RACK[0] + 1.1, y(1.3), RACK[2] + 0.6], 42, 38)],
-  6: () => [seg(S(6).a, S(6).b, [COMET_X + 2.2, y(9.5), COMET_Z + 12.5], [COMET_X, y(8.6), COMET_Z + 2], [COMET_X + 2.2, y(59), COMET_Z + 12.5], [COMET_X, y(58), COMET_Z + 2], 40, 40, 2, -2)],
+  6: () => [seg(S(6).a, S(6).b, [COMET_X + 2.2, cometY(S(6).a) + 1.2, COMET_Z + 12.5], [COMET_X, cometY(S(6).a), COMET_Z + 2], [COMET_X + 2.2, cometY(S(6).b) + 1.2, COMET_Z + 12.5], [COMET_X, cometY(S(6).b), COMET_Z + 2], 40, 40, 2, -2)],
   7: () => [seg(S(7).a, S(7).b, [BURST0[0] - 8, BURST0[1] - 6, BURST0[2] + 44], [BURST0[0], BURST0[1], BURST0[2]], [BURST0[0] - 7, BURST0[1] - 5, BURST0[2] + 52], [BURST0[0], BURST0[1] - 2, BURST0[2]], 44, 56)],
   8: () => [seg(S(8).a, S(8).b, [-3.5, y(1.8), 12.5], [0, y(24), -45], [-3.2, y(2.0), 11.5], [0, y(26), -45], 64, 62)],
   9: () => [seg(S(9).a, S(9).b, [-198.7, y(2.15), 1.4], [BENCH[0] - 0.45, BENCH[1] + 0.35, BENCH[2] - 0.6], [-198.95, y(2.05), 0.85], [BENCH[0] - 0.35, BENCH[1] + 0.25, BENCH[2] - 0.5], 40, 36)],
@@ -127,6 +129,10 @@ const CAMS: Record<number, () => Seg[]> = {
 };
 const camCache = new Map<number, Seg[]>();
 export const camAt = (id: number, f: number): Cam => {
+  if (id === 6) { // follows the climbing shell exactly (linear), a slow roll
+    const u = clamp01((f - S(6).a) / (S(6).b - S(6).a)), cy = cometY(f);
+    return { pos: [COMET_X + 2.2, cy + 1.2, COMET_Z + 12.5], look: [COMET_X, cy, COMET_Z + 2], fov: 40, roll: (2 - 4 * u) * (Math.PI / 180) };
+  }
   let L = camCache.get(id);
   if (!L) { L = CAMS[id](); camCache.set(id, L); }
   let s = L[0];

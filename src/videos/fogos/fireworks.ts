@@ -73,12 +73,12 @@ export class Fireworks {
       const life = b.life ?? 60, n = b.n ?? 160, R = b.r;
       // comet climbing
       if (b.rise && a < 0 && a > -b.rise.dur / slow) {
-        const u = 1 + a / (b.rise.dur / slow), e = 1 - (1 - u) ** 2;
+        const u = 1 + a / (b.rise.dur / slow), e = b.rise.linear ? u : 1 - (1 - u) ** 2;
         const [fx, fy, fz] = b.rise.from, [tx, ty, tz] = b.at;
         const px = fx + (tx - fx) * e, py = fy + (ty - fy) * e, pz = fz + (tz - fz) * e;
         put(px, py, pz, COLORS.gold, 9, 1.2);
         for (let k = 1; k < 14; k++) {
-          const ue = Math.max(0, u - k * 0.012), ee = 1 - (1 - ue) ** 2;
+          const ue = Math.max(0, u - k * 0.012), ee = b.rise.linear ? ue : 1 - (1 - ue) ** 2;
           put(fx + (tx - fx) * ee + (hash(k, f) - 0.5) * 0.4, fy + (ty - fy) * ee, fz + (tz - fz) * ee, COLORS.gold, 4 * (1 - k / 14), 0.7);
         }
         continue;

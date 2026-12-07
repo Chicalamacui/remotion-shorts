@@ -8,7 +8,7 @@ import {
   Pen, bodyFront, bodySide, townsfolk, PARENT, SKINS, fxBurst, fxStars, fxShadow, fxContact, INK, mix,
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
-import { FPS, D0, V3, clamp01, smooth, easeOut, SHOTS, EV, BENCH, CARVER, CANDLE_W, KIDP, PARENTP, PYRO, RACK, CROWD_AT, COMET_X, COMET_Z, BURST0, ELEMS } from "./story";
+import { FPS, D0, V3, clamp01, smooth, easeOut, SHOTS, EV, BENCH, CARVER, CANDLE_W, KIDP, PARENTP, PYRO, RACK, CROWD_AT, COMET_X, COMET_Z, BURST0, ELEMS, cometY } from "./story";
 import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -408,8 +408,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   }
   // --- the climb: x-ray shell with the time fuse + stopwatch ---
   if (id === 6) {
-    const u = clamp01((f - s.a) / (s.b - s.a));
-    const pos: V3 = [COMET_X, D0 + 8 + 50 * u, COMET_Z + 2];
+    const pos: V3 = [COMET_X, cometY(f), COMET_Z + 2];
     shell({ ...SHELL0, cut: easeOut((f - EV.pavio + 6) / 14), fuse: clamp01((f - EV.pavio) / (s.b - EV.pavio)) }, pos, 3.2);
     if (f > EV.segundos - 8) { const k = clamp01((f - EV.segundos) / (s.b - EV.segundos)), sc = easeOut((f - EV.segundos + 8) / 10); fx(`watch${q2(k, 40)}`, 300, 340, (p) => fxWatch(p, k), pos[0] + 2.8, pos[1] + 0.8, pos[2], 1.8 * sc, 2.04 * sc); }
   }

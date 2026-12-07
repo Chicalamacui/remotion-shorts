@@ -10,7 +10,7 @@ export type Burst = {
   n?: number;            // stars
   shape?: Shape;
   life?: number;         // frames the stars burn
-  rise?: { from: [number, number, number]; dur: number }; // comet climbing to `at` before t0
+  rise?: { from: [number, number, number]; dur: number; linear?: boolean }; // comet climbing to `at` before t0
   slow?: number;         // time stretch (2 = half speed, for slow-motion beats)
   freeze?: number;       // frame from which the burst holds (time stops)
   normal?: [number, number, number]; // heart / ring plane normal (default +z, faces a camera looking down -z)
